@@ -1,0 +1,75 @@
+{
+  "orders_in_window": 97905,
+  "customers": 94703,
+  "revenue_brl": 15683706.74,
+  "avg_order_value_brl": 160.193113,
+  "basket_split": {
+    "customers": 94703,
+    "with_second_order": 2874,
+    "second_order_same_day": 867,
+    "second_order_within_hour": 807,
+    "true_repeat_customers": 2007
+  },
+  "repeat_customers_pct": 2.119257,
+  "repeat_within_180d_pct": 1.993846,
+  "repeat_within_365d_pct": 3.346011,
+  "clv_validation": {
+    "calibration_end": "2018-02-28",
+    "holdout_end": "2018-08-31",
+    "holdout_weeks": 26.3,
+    "customers": 56338,
+    "predicted_total": 751.493358,
+    "actual_total": 716.0,
+    "top10pct_share_of_actual": 0.212291,
+    "params": {
+      "r": 0.016613,
+      "alpha": 9.429241,
+      "a": 1.323714,
+      "b": 0.222963,
+      "converged": true,
+      "neg_log_lik": 8622.031288
+    }
+  },
+  "clv": {
+    "bgnbd": {
+      "r": 0.015819,
+      "alpha": 9.563857,
+      "a": 2.013671,
+      "b": 0.347888,
+      "converged": true,
+      "neg_log_lik": 18228.927675
+    },
+    "gamma_gamma": {
+      "p": 6.010307,
+      "q": 2.795495,
+      "v": 45.59516,
+      "converged": true,
+      "freq_spend_corr": -0.000364,
+      "n_repeat_customers": 2053
+    },
+    "expected_repeat_purchases_12m": 1554.234199,
+    "expected_repeat_revenue_12m_brl": 236961.314933,
+    "revenue_last_12m_brl": 12108714.7,
+    "repeat_revenue_as_pct_of_last_12m": 1.956949
+  },
+  "reviews": {
+    "one_star_reviews": 11797,
+    "share_of_all_one_star_on_time_pct": 52.216665,
+    "share_of_all_one_star_late_pct": 29.999152,
+    "share_of_all_one_star_not_delivered_pct": 17.784182,
+    "share_of_delivered_one_star_on_time_pct": 63.511702,
+    "one_star_rate_on_time_pct": 6.849315,
+    "one_star_rate_late_pct": 54.162841
+  },
+  "repeat_model": {
+    "train_customers": 30404,
+    "test_customers": 25934,
+    "train_repeat_rate_pct": 2.154322,
+    "test_repeat_rate_pct": 1.816149,
+    "best_model": "Logistic regression",
+    "roc_auc": 0.583905,
+    "pr_auc": 0.024826,
+    "top_decile_lift": 1.464629,
+    "top_decile_capture_pct": 14.649682
+  }
+}

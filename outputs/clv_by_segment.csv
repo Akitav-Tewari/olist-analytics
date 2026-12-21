@@ -1,0 +1,7 @@
+segment,customers,exp_purchases_12m,exp_repeat_revenue_12m_brl,avg_clv_12m_brl
+"Repeat, recent",1092,127.38,19160.64,17.55
+"Repeat, lapsing",961,31.63,4852.13,5.05
+"New, high value",14891,312.05,47626.81,3.2
+"New, standard",22332,472.68,72144.13,3.23
+"Lapsed, high value",21316,235.35,35920.34,1.69
+"Lapsed, standard",34111,375.15,57257.26,1.68

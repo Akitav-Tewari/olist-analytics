@@ -1,0 +1,9 @@
+delay_bucket,orders,avg_score,one_star_pct
+15+ days early,34939,4.315,6.72
+8-14 days early,36364,4.298,6.688
+1-7 days early,17341,4.189,7.278
+On promised day,1292,4.01,9.133
+1-3 days late,1870,3.282,25.348
+4-7 days late,1802,2.087,59.101
+8-14 days late,1478,1.666,70.636
+15+ days late,1384,1.717,69.075

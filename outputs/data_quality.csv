@@ -1,0 +1,10 @@
+check_name,value
+orders in raw file,99441.0
+unique customers (customer_unique_id),96096.0
+orders without items,775.0
+orders without a review,0.0
+orders with more than one review (raw),555.0
+delivered orders missing a delivery date,8.0
+payment total differs from items plus freight by more than 1 BRL,249.0
+orders outside the analysis window,349.0
+purchases used in analysis,97905.0
