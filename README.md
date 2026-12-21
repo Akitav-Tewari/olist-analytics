@@ -1,134 +1,96 @@
-# Olist E-Commerce Analytics
+# Olist customer analytics: retention, lifetime value and what drives one-star reviews
 
-> End-to-end analytics project on the Brazilian Olist marketplace dataset — from exploratory data analysis through RFM customer segmentation to a churn prediction model. Built to demonstrate a complete analytics workflow: understand the data, segment customers, predict behavior, and communicate findings.
+An end-to-end analysis of 97,905 orders from 94,703 customers on Olist, a Brazilian e-commerce marketplace, covering January 2017 to August 2018. It answers three business questions:
 
-**Dataset:** [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) · 100K+ orders · 9 relational tables
+1. Do customers come back, and how much future revenue do existing customers represent?
+2. What drives one-star reviews, and how much of the problem is late delivery?
+3. Can the first order tell us who will buy again?
 
----
+The work runs from raw CSV files to a SQL data model in DuckDB, cohort and RFM analysis, customer lifetime value models (BG/NBD and Gamma-Gamma, written from the original papers and tested on simulated data), a repeat purchase classifier and an interactive Streamlit dashboard.
 
-## Project Structure
+## Key findings
 
-```
-olist-analytics/
-├── 01_eda/
-│   ├── eda.ipynb                  # Exploratory analysis & data quality audit
-│   └── figures/                   # Charts exported for reporting
-├── 02_rfm_segmentation/
-│   ├── rfm.ipynb                  # RFM scoring and segment profiling
-│   └── rfm_segments.csv           # Segment assignment per customer
-├── 03_churn_prediction/
-│   ├── churn_model.ipynb          # Feature engineering + model training
-│   ├── model_evaluation.ipynb     # Threshold analysis, confusion matrix, ROC
-│   └── feature_importance.png
-├── 04_dashboard/
-│   └── olist_tableau_workbook.twbx  # Tableau dashboard (packaged workbook)
-└── requirements.txt
-```
+**1. Growth is bought, not kept.** Only 2.1% of customers bought on more than one day. Of the 2,874 customers who placed a second order, 867 placed it on the same day as the first (807 within an hour), which is a split basket rather than loyalty. Counting a repeat as a purchase on a later day, 2.0% of customers return within 180 days and 3.3% within a year. In every month, new customers account for 96 to 98% of orders.
 
----
+**2. Existing customers are worth little in future revenue.** The BG/NBD model expects about 1,550 repeat purchases in the next 12 months, worth about BRL 237,000 or 2.0% of the last 12 months' revenue (BRL 12.1M). Before relying on it, the model was trained on data up to February 2018 and tested on the following 26 weeks: it predicted 751 repeat purchases against 716 actual (5% over), and the top 10% of customers it ranked highest made 21% of the actual repeat purchases.
 
-## Part 1 — Exploratory Data Analysis
+**3. Late delivery triggers one-star reviews, but most one-star reviews follow on-time deliveries.** 54% of late orders receive one star, against 6.8% of on-time orders, and the rate jumps once an order is four or more days late. Because late orders are rare, 64% of one-star reviews on delivered orders still come from on-time deliveries. Those are concentrated in orders with several items or several sellers: on-time orders from several sellers, which ship separately, get one star 35.7% of the time against 5.4% for a single item. A further 18% of all one-star reviews come from orders that were never delivered.
 
-**Key questions answered:**
-- How does order volume distribute across states, cities, and product categories?
-- What is the shape of the delivery time distribution, and where do delays cluster?
-- Is there a relationship between delivery delay and review score?
-- Which product categories have the highest return / cancellation rates?
+**4. The first order barely predicts a second.** A logistic regression trained on 2017 first orders and tested on later ones reaches ROC AUC 0.58; the top decile repeats at 1.5 times the average rate. Product category carries most of the signal: 3.1% of first-time fashion accessory buyers and 3.0% of pet shop buyers return within 180 days, against 1.0% for the "cool stuff" gift category. A bad first experience matters less than expected: 1.6% of customers whose first order arrived late came back, against 2.0% when it arrived on time, and 1.7% of one-star reviewers against 2.2% of five-star reviewers.
 
-**Selected findings:**
-- São Paulo accounts for ~42% of orders but only ~31% of unique sellers — concentration risk for the platform
-- Mean delivery time is 12.1 days; the 90th percentile is 23 days — a long tail driven by northern states (AM, RR, AP)
-- 1-star reviews are 3.6× more likely when the delivered date exceeds the estimated date by more than 5 days
-- Electronics and furniture have order values 4–8× higher than average but review scores 0.4 points lower — a quality-perception gap
+## What this means for the business
 
-**Data quality issues resolved:**
-- ~0.7% of orders have delivery timestamps before purchase timestamps (clock skew) — filtered
-- 3 customer records with duplicate `customer_unique_id` — deduplicated on most recent order
-- 610 orders with `order_status = delivered` but null `order_delivered_customer_date` — excluded from delivery-time analysis
+* **Fix the multi-seller experience before spending on loyalty.** Tell customers when an order will arrive in several parcels, or consolidate shipments. This targets the largest group of one-star reviews that delivery speed alone does not explain.
+* **Treat late delivery as a service recovery moment.** Orders running four or more days late are where one-star rates pass 50%; a proactive message or voucher is cheaper than the review.
+* **Keep retention spend small and targeted.** With 2% of customers returning, retention offers have little to work on. Low-cost nudges to first-time buyers in the categories that repeat most are the sensible test, measured with a holdout group.
 
----
+## Charts
 
-## Part 2 — RFM Customer Segmentation
+![Monthly cohort retention](reports/figures/cohort_retention.png)
 
-**Methodology:**
-Computed Recency (days since last order), Frequency (total orders), and Monetary (total spend) for each unique customer. Each dimension scored 1–5 using quintile binning. Combined into a composite RFM score and mapped to 8 behavioral segments.
+![Cumulative repeat purchase rate](reports/figures/repeat_curve.png)
 
-**Segment Profiles:**
+![Customer segments](reports/figures/rfm_segments.png)
 
-| Segment | RFM Pattern | Count | Avg Spend | Strategy |
-|---|---|---|---|---|
-| Champions | High R, High F, High M | 4,821 | R$847 | Reward & retain |
-| Loyal Customers | High F, Med-High M | 6,203 | R$512 | Upsell bundles |
-| Potential Loyalists | Recent, Low F | 8,114 | R$298 | Second-purchase nudge |
-| At Risk | Past Champions, Low R | 3,967 | R$634 | Win-back campaign |
-| Hibernating | Low R, Low F | 12,441 | R$187 | Re-engagement or sunset |
-| Lost | Lowest R | 9,302 | R$201 | Cost-of-retention analysis |
+![BG/NBD validation](reports/figures/clv_validation.png)
 
-**Business implication:** "At Risk" customers represent ~R$2.5M in historical spend. A 15% win-back rate on this segment at historical LTV recovers ~R$375K — with a clearly defined target list and messaging brief.
+![One-star rate by delivery timing](reports/figures/one_star_by_delay.png)
 
----
+![On-time one-star drivers](reports/figures/one_star_on_time_drivers.png)
 
-## Part 3 — Customer Churn Prediction
+![Repeat purchase model lift](reports/figures/repeat_model_lift.png)
 
-**Problem definition:**
-Churn = customer who has not placed a second order within 180 days of their first order (Olist is a marketplace where most customers are one-time buyers; the business question is predicting who will return).
+## Method
 
-**Features engineered:**
-- Days between first order and delivery
-- Review score on first order
-- Product category of first purchase (encoded)
-- Seller response time on first order
-- Whether estimated delivery was met
-- State-level delivery performance percentile
-- Payment method (installments vs. single)
-- Order value vs. category median (relative spend signal)
+**Data model.** `sql/01_staging.sql` loads the raw files with explicit types and keeps the latest review where an order has several. `sql/02_marts.sql` builds one row per order (`fct_orders`) with order value, freight share, delivery timing, payment and review, then a `purchases` table of realised orders inside the analysis window. Data quality checks are written to `outputs/data_quality.csv`.
 
-**Models evaluated:**
+**Definitions.**
+* Customer: `customer_unique_id`. Olist issues a new `customer_id` for every order, so the unique ID is the only way to see repeat behaviour.
+* Purchase: an order not cancelled or unavailable, placed between 1 January 2017 and 31 August 2018. The 349 orders outside that window are sparse months at either end.
+* Repeat purchase: a purchase on a later calendar day than the first. Same-day second orders are split baskets.
+* Late: delivered on a later date than promised. Olist's promised dates have no time of day, so comparing raw timestamps would wrongly mark orders delivered on the promised day as late.
 
-| Model | AUC-ROC | Precision @30% threshold | Recall @30% threshold |
-|---|---|---|---|
-| Logistic Regression (baseline) | 0.71 | 0.44 | 0.38 |
-| Random Forest | 0.79 | 0.57 | 0.51 |
-| XGBoost | **0.83** | **0.63** | **0.58** |
-| XGBoost + SMOTE | 0.82 | 0.59 | 0.67 |
+**Lifetime value.** BG/NBD (Fader, Hardie and Lee, 2005) models how often a customer buys and when they stop; Gamma-Gamma (Fader and Hardie, 2013) models how much they spend per purchase. Both are implemented in `src/olist_analytics/clv.py` with SciPy, fitted by maximum likelihood from several starting points. `tests/test_models.py` simulates customers from known parameters and checks the fitting code recovers them. Value is revenue based because the dataset has no margins.
 
-**Selected model:** XGBoost without SMOTE — precision matters more than recall here (we want to target high-confidence returners for retention spend, not flood every customer with a voucher).
+**Repeat model.** Features describe only the first purchase day: basket, payment, delivery and review. The split is by time (train January to October 2017, test November 2017 to February 2018), so the model is judged on customers it has never seen, as it would be in use. Logistic regression is compared with gradient boosting; the simpler model is kept because boosting did not do better.
 
-**Top predictors:** Review score on first order (SHAP rank #1), delivery performance vs. estimate, product category, and relative order value. Notably, payment method (installments) was a strong positive predictor of return — these customers have higher intent from the start.
+## Limitations
 
----
+* Revenue, not profit: no cost or margin data.
+* Two years of history limits what can be said about long-run loyalty.
+* BG/NBD treats customers with no repeat purchase as still active, so its "probability alive" is not useful for one-time buyers; it is not used here.
+* Review and delivery features are only known after the first order arrives, so the repeat model scores customers then, not at checkout.
 
-## Part 4 — Dashboard
-
-Tableau dashboard covering:
-- Order volume trend (monthly, with YoY overlay)
-- Geographic heatmap by state (GMV, order count, avg delivery delay)
-- RFM segment distribution with drill-down by category
-- Churn risk score distribution with predicted return-rate by segment
-
----
-
-## Stack
-
-```
-Python 3.11
-pandas · numpy · matplotlib · seaborn
-scikit-learn · xgboost · imbalanced-learn
-Tableau Desktop
-Jupyter Notebooks
-```
-
----
-
-## Running the Project
+## Run it yourself
 
 ```bash
+git clone https://github.com/Akitav-Tewari/olist-analytics.git
+cd olist-analytics
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# Download the Olist dataset from Kaggle and place CSVs in data/raw/
-jupyter notebook 01_eda/eda.ipynb
+# download the data into data/raw (see data/README.md)
+python run_pipeline.py                  # about a minute; writes outputs/ and reports/figures/
+python -m pytest -q                     # model tests
+streamlit run app/streamlit_app.py      # dashboard
 ```
 
----
+The dashboard reads only the aggregated files in `outputs/`, so it also runs without the raw data.
 
-*Built by [Akitav Tewari](https://github.com/Akitav-Tewari)*
+## Project structure
+
+```
+sql/                      staging and mart SQL for DuckDB
+src/olist_analytics/      cohorts, RFM, CLV models, review analysis, repeat model, chart style
+run_pipeline.py           runs everything end to end
+app/streamlit_app.py      dashboard
+outputs/                  aggregated results (CSV and metrics.json)
+reports/figures/          charts used here and in the dashboard
+tests/                    checks for the CLV model code
+data/                     raw data goes here (not committed)
+```
+
+## Data and licence
+
+Data: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), released by Olist under CC BY-NC-SA 4.0. The raw data is not included in this repository. Code is released under the MIT licence.
+
+Author: Akitav Tewari | [akitavtewari.com](https://akitavtewari.com) | [LinkedIn](https://www.linkedin.com/in/akitav-tewari)
