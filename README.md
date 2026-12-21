@@ -8,6 +8,8 @@ An end-to-end analysis of 97,905 orders from 94,703 customers on Olist, a Brazil
 
 The work runs from raw CSV files to a SQL data model in DuckDB, cohort and RFM analysis, customer lifetime value models (BG/NBD and Gamma-Gamma, written from the original papers and tested on simulated data), a repeat purchase classifier and an interactive Streamlit dashboard.
 
+**Live dashboard:** [akitav-olist-analytics.streamlit.app](https://akitav-olist-analytics.streamlit.app)
+
 ## Key findings
 
 **1. Growth is bought, not kept.** Only 2.1% of customers bought on more than one day. Of the 2,874 customers who placed a second order, 867 placed it on the same day as the first (807 within an hour), which is a split basket rather than loyalty. Counting a repeat as a purchase on a later day, 2.0% of customers return within 180 days and 3.3% within a year. In every month, new customers account for 96 to 98% of orders.
