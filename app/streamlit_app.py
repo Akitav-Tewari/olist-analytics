@@ -87,7 +87,8 @@ with tabs[3]:
         f"Late delivery is the clearest driver: **{r['one_star_rate_late_pct']:.0f}%** of late orders get one star against "
         f"**{r['one_star_rate_on_time_pct']:.1f}%** of on-time orders. But late orders are rare, so "
         f"**{r['share_of_delivered_one_star_on_time_pct']:.0f}%** of one-star reviews on delivered orders still come from "
-        f"on-time deliveries, concentrated in multi-item and multi-seller orders.")
+        f"on-time deliveries. Most are single-item orders, pointing to product or seller quality, while orders with several "
+        f"items are 10% of on-time orders but 29% of their one-star reviews.")
     col_a, col_b = st.columns(2)
     col_a.image(str(FIG / "one_star_by_delay.png"), width="stretch")
     col_b.image(str(FIG / "one_star_on_time_drivers.png"), width="stretch")
