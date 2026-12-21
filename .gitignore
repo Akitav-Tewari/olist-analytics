@@ -1,0 +1,10 @@
+# raw and processed data are not committed (licence and size)
+data/raw/
+data/processed/
+data/*.duckdb
+data/*.duckdb.wal
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store
+.streamlit/secrets.toml
