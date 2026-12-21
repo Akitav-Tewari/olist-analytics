@@ -114,5 +114,5 @@ def plot_drivers(drivers: pd.DataFrame):
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("% one-star, on-time deliveries only")
     ax.set_title("On-time orders: one-star rate by order type")
-    charts.subtitle(ax, "Orders from several sellers ship separately and often arrive incomplete")
+    charts.subtitle(ax, "Orders from several sellers ship as separate parcels")
     return charts.save(fig, "one_star_on_time_drivers")
